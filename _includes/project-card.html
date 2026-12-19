@@ -1,15 +1,16 @@
-{%- comment -%}
-One card in a projects grid. Used by the gallery page and the home page.
-  project — the project to show
-  heading — the heading level for the title, "h2" (default) or "h3"
-The year is taken from the start of the filename, so 2024-robot-arm.md shows 2024.
-{%- endcomment -%}
 {%- assign p = include.project -%}
 {%- assign hl = include.heading | default: 'h2' -%}
 {%- assign year = p.path | split: "/" | last | slice: 0, 4 -%}
 {%- assign yearnum = year | plus: 0 -%}
 <a class="project-card" href="{{ p.url | relative_url }}">
-  <img src="{{ p.image | relative_url }}" alt="" loading="lazy">
+  {% if p.image and p.image != empty %}
+  <img src="{{ p.image | relative_url }}" alt="{{ p.imagealt | default: p.title | escape }}" loading="lazy">
+  {% else %}
+  <div aria-hidden="true" style="aspect-ratio:3/2;border-radius:4px;background:linear-gradient(145deg,#173c42,#38736d);color:white;padding:1.25rem;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden;">
+    <span style="font-family:monospace;letter-spacing:.08em;font-size:.75rem;text-transform:uppercase;opacity:.8;">Engineering project · {{ year }}</span>
+    <span style="font-size:clamp(1rem,2vw,1.5rem);font-weight:600;line-height:1.2;">{{ p.title }}</span>
+  </div>
+  {% endif %}
   <{{ hl }} class="card-title">{{ p.title }}</{{ hl }}>
   {%- if p.description %}<p class="card-desc">{{ p.description }}</p>{% endif -%}
   <p class="card-meta">
